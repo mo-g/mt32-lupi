@@ -285,6 +285,32 @@ int CSoundFontManager::INIHandler(void* pUser, const char* pSection, const char*
 {
 	TFXProfile* const pFXProfile = static_cast<TFXProfile*>(pUser);
 
+	const char ChannelSectionPrefix[] = "channel.";
+	const size_t nChannelSectionPrefixLength = strlen(ChannelSectionPrefix);
+	int nChannel;
+	if (!strncmp(pSection, ChannelSectionPrefix, nChannelSectionPrefixLength) &&
+	    CConfig::ParseOption(pSection + nChannelSectionPrefixLength, &nChannel) &&
+	    nChannel >= 1 && nChannel <= static_cast<int>(TFXProfile::ChannelCount))
+	{
+		int nValue;
+		if (!CConfig::ParseOption(pValue, &nValue))
+			return 0;
+
+		TChannelPreset& Channel = pFXProfile->Channels[nChannel - 1];
+		if (!strcmp("bank", pName) && nValue >= 0 && nValue <= 16383)
+		{
+			Channel.nBank = nValue;
+			return 1;
+		}
+		else if (!strcmp("program", pName) && nValue >= 0 && nValue <= 127)
+		{
+			Channel.nProgram = nValue;
+			return 1;
+		}
+
+		return 0;
+	}
+
 	#define MATCH(NAME, TYPE, STRUCT_MEMBER)                            \
 		if (!strcmp(NAME, pName))                                   \
 		{                                                           \
