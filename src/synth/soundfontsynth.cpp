@@ -429,6 +429,17 @@ bool CSoundFontSynth::Reinitialize(const char* pSoundFontPath, const TFXProfile*
 		return false;
 	}
 
+	m_Lock.Acquire();
+	for (size_t nChannel = 0; nChannel < TFXProfile::ChannelCount; ++nChannel)
+	{
+		const TChannelPreset& Channel = pFXProfile->Channels[nChannel];
+		if (Channel.nBank)
+			fluid_synth_bank_select(m_pSynth, nChannel, *Channel.nBank);
+		if (Channel.nProgram)
+			fluid_synth_program_change(m_pSynth, nChannel, *Channel.nProgram);
+	}
+	m_Lock.Release();
+
 	const float nLoadTime = (CTimer::GetClockTicks() - nLoadStart) / 1000000.0f;
 	LOGNOTE("\"%s\" loaded in %0.2f seconds", pSoundFontPath, nLoadTime);
 

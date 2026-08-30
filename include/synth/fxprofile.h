@@ -23,10 +23,19 @@
 #ifndef _fxprofile_h
 #define _fxprofile_h
 
+#include <cstddef>
 #include <optional>
+
+struct TChannelPreset
+{
+	std::optional<int> nBank;
+	std::optional<int> nProgram;
+};
 
 struct TFXProfile
 {
+	static constexpr size_t ChannelCount = 16;
+
 	std::optional<float> nGain;
 
 	std::optional<bool> bReverbActive;
@@ -40,6 +49,8 @@ struct TFXProfile
 	std::optional<float> nChorusLevel;
 	std::optional<int> nChorusVoices;
 	std::optional<float> nChorusSpeed;
+
+	TChannelPreset Channels[ChannelCount];
 };
 
 #endif
